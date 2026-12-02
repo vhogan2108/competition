@@ -30,8 +30,24 @@ di "$x"
 
 use "./data/coded/raw.dta", clear
 
+
+*outcome vars
+gen ld=log(duration)
+label variable ld "Log Duration"
+
+replace rempro=. if detinv==0
+
+gen outcome =0 if detinv==0  // cleared on prelim
+replace outcome=1 if rempro==0 & detinv==1 // cleared on detail inv
+replace outcome=2 if detinv==1 & rempro==1  // remidied or prohibited
+label define outc 0 "Cleared (prelim.)" 1 "Cleared (investigation)" 2 "Remedied/prohibited"
+label values outcome outc
+label variable outcome "Outcomes"
+
+
 * code categorical vars
 mvencode  mkt* chair_* mem_* d_* risk_*, mv(0) override
+
 
 
 gen risk=risk_a+2*risk_b+3*risk_c
@@ -46,9 +62,12 @@ gen chairman=chair_bm+2*chair_bp+3*chair_dp+4*chair_ig+5*chair_jf+6*chair_jg+7*c
 gen member=mem_tc+2*mem_eh+3*mem_pg+4*mem_sw+5*mem_gf+6*mem_nm+7*mem_sc+8*mem_pk+9*mem_bm+10*mem_ub
 gen dir=d_dn+2*d_ck+3*d_ib+4*d_as
 
+label variable chairman "CCPC chair at time of decision"
+label variable member   "CCPC member in charge of mergers division at time of decision"
+label variable dir      "CCPC director of mergers division at time of decision"
 
 
-label define chairs 1 "BM" 2 "BP" 3 "DP" 4 "IG"+5 "JF" 6 "JG" 7 "PK"
+label define chairs 1 "BM" 2 "BP" 3 "DP" 4 "IG" 5 "JF" 6 "JG" 7 "PK"
 label define members 1 "TC" 2 "EH" 3 "PG" 4 "SW" 5 "GF" 6 "NM" 7 "SC" 8 "PK" 9 "BM" 10 "UB"
 label define directors 1 "DN" 2 "CK" 3 "IB" 4 "AS" 
 
@@ -67,7 +86,13 @@ label variable period "Year Interval"
 gen policy=(period!=0)
 label variable policy "Post 2014"
 
+gen after=(period!=0)
+label variable after "Post 2014"
+label define after_label 0 "2014 \& Before" 1 "Post 2014"
+label values after after_label
 
+gen december=(month(decisiondate)==12)
+label variable december "December"
 
 label data "coded data read from raw.dta on $x"
 

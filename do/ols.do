@@ -35,92 +35,57 @@ di "$x"
 
 use "./data/coded/coded.dta", clear
 
-xi i.period
 
-*prelim
-global depvar "prelim"
-regress $depvar risk_c ,robust
-estadd local FE "No"
-estadd local chair "No"
-estimates store risk_$depvar
-
-regress $depvar risk_c bte cbp prevcas compnos mkt_total, robust
-estadd local FE "No"
-estadd local chair "No"
-estimates store all_$depvar
-
-regress $depvar risk_c bte cbp prevcas compnos mkt_total policy,robust
-estadd local FE "Yes"
-estadd local chair "No"
-estimates store period_$depvar
-
-regress $depvar bte cbp prevcas compnos mkt_total policy chair_* mem_* d_*, robust
-estadd local FE "Yes"
-estadd local chair "Yes"
-estimates store chair_$depvar
+global indvar "risk_c bte cbp prevcas compnos mkt_total"
+global people "chair_* mem_* d_*"
 
 
+regress detinv $indvar after $people ,robust
+testparm chair_*
+estadd scalar p_chair = r(p)
+testparm mem_*
+estadd scalar p_mem = r(p)
+testparm d_*
+estadd scalar p_dir = r(p)
+estimates store detinv
 
-* rempro
-keep if prelim==0
-global depvar "rempro"
-regress $depvar risk_c ,robust
-estadd local FE "No"
-estadd local chair "No"
-estimates store risk_$depvar
 
-regress $depvar risk_c bte cbp prevcas compnos mkt_total, robust
-estadd local FE "No"
-estadd local chair "No"
-estimates store all_$depvar
+regress rempro $indvar after $people ,robust
+testparm chair_*
+estadd scalar p_chair = r(p)
+testparm mem_*
+estadd scalar p_mem = r(p)
+testparm d_*
+estadd scalar p_dir = r(p)
+estimates store rempro
 
-regress $depvar risk_c bte cbp prevcas compnos mkt_total _Iperiod*,robust
-estadd local FE "Yes"
-estadd local chair "No"
-estimates store period_$depvar
+regress ld $indvar after $people ,robust
+testparm chair_*
+estadd scalar p_chair = r(p)
+testparm mem_*
+estadd scalar p_mem = r(p)
+testparm d_*
+estadd scalar p_dir = r(p)
+estimates store ld
 
-regress $depvar bte cbp prevcas compnos mkt_total _Iperiod* chair_*, robust
-estadd local FE "Yes"
-estadd local chair "Yes"
-estimates store chair_$depvar
-
-*duration
-global depvar "duration"
-regress $depvar risk_c ,robust
-estadd local FE "No"
-estadd local chair "No"
-estimates store risk_$depvar
-
-regress $depvar risk_c bte cbp prevcas compnos mkt_total, robust
-estadd local FE "No"
-estadd local chair "No"
-estimates store all_$depvar
-
-regress $depvar risk_c bte cbp prevcas compnos mkt_total _Iperiod*,robust
-estadd local FE "Yes"
-estadd local chair "No"
-estimates store period_$depvar
-
-regress $depvar bte cbp prevcas compnos mkt_total _Iperiod* chair_*, robust
-estadd local FE "Yes"
-estadd local chair "Yes"
-estimates store chair_$depvar
 
 
 #delimit ;
-global options "replace $outtype compress nogaps nolabel nodepvars 
-	numbers  mlab(none) star(* 0.10 ** 0.05 *** 0.01) nonotes
-	keep(risk_c bte cbp prevcas compnos mkt_total policy chair_* d_* mem_*)
-	stats(FE chair N r2,labels("Period FE" "Chair FE" "Obs." "R2"))
-	addn(" Robust standard errors." 
+global options "replace $outtype compress nogaps label nonumbers nonotes b(3) se(3)
+	star(* 0.10 ** 0.05 *** 0.01) keep($indvar after)
+	   mlabels("\shortstack{Detailed\\Invest.}" 
+            "\shortstack{Remidied or\\Prohibited}" 
+            "\shortstack{Log\\Duration}") 
+	
+	stats(p_chair p_mem p_dir N r2,
+		labels("p-value: Chair FE" 
+			"p-value: Member FE" "p-value: Director FE" "Obs." "R2")
+		fmt(3 3 3 0 3))
+	addn(" Robust standard errors in parentheses" 
 	     "* p\textless0.10, ** p\textless0.05, *** p\textless0.01.")" ;		
 #delimit cr
 
-esttab  risk_prelim all_prelim period_prelim chair_prelim  using "./output/prelim" , $options ///
-			title(Cleared on Preliminary Investigation\label{prelim}) 
-						
-esttab  risk_rempro all_rempro period_rempro chair_rempro  using "./output/rempro" , $options ///
-			title(Remedied or Prohibited\label{rempro}) 			
+esttab  detinv rempro ld  using "./output/ols" , $options ///
+			title(OLS Outcomes\label{ols}) 
+			
 
-esttab  risk_duration all_duration period_duration  chair_duration  using "./output/duration" , $options ///
-			title(Duration\label{duration}) 	

@@ -23,7 +23,7 @@ cd "${home}"
 echo "Executing Stata scripts..."
 cd ./do
 
-do_files=("raw" "code"  "first" "ols") # Array of do-files in execution order
+do_files=("raw" "code"  "first" "ols" "nonlinear") # Array of do-files in execution order
 
 for f in "${do_files[@]}"; do
     echo "Running ${f}.do"

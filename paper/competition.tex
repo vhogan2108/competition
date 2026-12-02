@@ -74,14 +74,33 @@
 
 %\section{Model \label{model}}
  
-\begin{landscape}
+
  \input{../output/summary.tex}
  \input{../output/period.tex}
-\end{landscape}
 
+<<<<<<< HEAD
 \input{../output/prelim.tex}
 \input{../output/rempro.tex}
 \input{../output/duration.tex}
+=======
+
+\begin{figure}[htbp]
+	\centering
+	\caption{Case outcomes by year}
+	\includegraphics[width=0.9\textwidth]{../output/trend.pdf}
+	\label{trend}
+\end{figure}
+
+\input{../output/ols.tex}
+
+\input{../output/probit.tex}
+
+\input{../output/mprobit.tex}
+
+\input{../output/oprobit.tex}
+
+Table \ref{oprobit} reports ordered probit coefficients; the dependent variable takes the value 0 if the case is cleared at the preliminary stage, 1 if it is cleared after a detailed investigation, and 2 if it is remedied or prohibited. Positive coefficients indicate a shift towards more interventionist outcomes. Because the coefficients are on the scale of a latent index, their magnitudes are not directly interpretable. Columns (2)–(4) therefore report average marginal effects: the change in the probability of each outcome for a one-unit change in the regressor (or, for dummy variables, a change from 0 to 1), averaged over the sample. The marginal effects sum to zero across the three outcomes, so each row shows how probability is reallocated between them. A positive coefficient necessarily lowers the probability of preliminary clearance and raises the probability of a remedy or prohibition; the effect on the middle outcome can take either sign.
+>>>>>>> 72d261f (add non linear est and test personal dummies)
 
 %\newgeometry{top=1cm, bottom=1cm, left=1cm, right=1cm}
 
