@@ -74,7 +74,7 @@ estimates store ld
 global options "replace $outtype compress nogaps label nonumbers nonotes b(3) se(3)
 	star(* 0.10 ** 0.05 *** 0.01) keep($indvar after)
 	   mlabels("\shortstack{Detailed\\Invest.}" 
-            "\shortstack{Remidied or\\Prohibited}" 
+            "\shortstack{Remedied or\\Prohibited}" 
             "\shortstack{Log\\Duration}") 
 	
 	stats(p_chair p_mem p_dir N r2,
